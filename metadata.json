@@ -1,0 +1,6 @@
+{
+  "name": "Indian Motors",
+  "description": "Bulk truck auto parts dealer in Raipur, Chhattisgarh. Tata and Mahindra OEM parts and heavy commercial vehicle components for workshops, fleet owners, and spare parts shops.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

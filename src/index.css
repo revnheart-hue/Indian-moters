@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #071527;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #122d52;
+  --color-navy-700: #1b3f70;
+  --color-slate-ink: #475569;
+  --color-line-subtle: #d6e0ec;
+  --color-surface-mist: #eef3f9;
+  --color-surface-panel: #f6f9fc;
+
+  --color-brand-orange: #ea580c;
+  --color-brand-orange-dark: #c2410c;
+  --color-brand-yellow: #facc15;
+  --color-brand-amber: #f59e0b;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-navy-900);
+    background-color: #ffffff;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-steel-600);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle mechanical animations (compositor-only: transform & opacity) */
+@keyframes gear-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gear-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes piston-cycle {
+  0%,
+  100% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes piston-cycle-offset {
+  0%,
+  100% {
+    transform: translateY(7px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.anim-gear-cw {
+  animation: gear-spin-cw 22s linear infinite;
+  transform-origin: center;
+}
+
+.anim-gear-ccw {
+  animation: gear-spin-ccw 14s linear infinite;
+  transform-origin: center;
+}
+
+.anim-piston-a {
+  animation: piston-cycle 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.anim-piston-b {
+  animation: piston-cycle-offset 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Endless brands strip moving right to left - never pauses on hover or touch */
+.brand-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-rtl 40s linear infinite;
+}
+
+.anim-hero-enter {
+  animation: hero-fade-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-gear-cw,
+  .anim-gear-ccw,
+  .anim-piston-a,
+  .anim-piston-b,
+  .anim-hero-enter {
+    animation: none;
+  }
+  /* Respect reduced motion gently for marquee */
+  .brand-marquee-track {
+    animation-duration: 90s;
+  }
+}
+
+/* Utility for tabular numerals across prices, part numbers, and stock counts */
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean custom scrollbar for admin tables */
+.clean-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.clean-scroll::-webkit-scrollbar-track {
+  background: var(--color-surface-mist);
+}
+
+.clean-scroll::-webkit-scrollbar-thumb {
+  background: #c5cfd9;
+  border-radius: 3px;
+}
