@@ -16,7 +16,7 @@ export function AdminLoginPage() {
   const { settings, dbConfig, reconfigureDatabase, refreshData } = useStore();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export function AdminLoginPage() {
     setLocalError(null);
     setSubmitting(true);
     try {
-      const result = await signIn(email, password);
+      const result = await signIn(identifier, password);
       if (result.ok) {
         navigate('/admin');
       } else {
@@ -222,17 +222,19 @@ export function AdminLoginPage() {
             ) : (
               <form onSubmit={(e) => void handleLogin(e)} className="space-y-4">
                 <div>
-                  <label htmlFor="admin-email" className="block text-sm font-medium text-[#161D24] mb-1.5">
-                    Email address
+                  <label htmlFor="admin-identifier" className="block text-sm font-medium text-[#161D24] mb-1.5">
+                    Email or username
                   </label>
                   <input
-                    id="admin-email"
-                    type="email"
-                    autoComplete="email"
+                    id="admin-identifier"
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="revnheart@gmail.com"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
                     className="w-full h-11 px-3.5 text-sm border border-[#CBD5E0] rounded-md bg-white text-[#161D24]"
                   />
                 </div>

@@ -1,16 +1,21 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { RotateCcw, Upload, X } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { getSupabaseClient } from '../../lib/supabaseClient';
 import { compressProductImage, formatBytes } from '../../lib/imageCompressor';
 import { DEFAULT_HERO_SLIDES } from '../../lib/seedData';
-import { isValidGoogleMapsEmbedUrl } from '../../lib/validators';
+import { isPublicShopEmail, isValidGoogleMapsEmbedUrl } from '../../lib/validators';
 import type { HeroSlide } from '../../types';
 
 export function AdminSettingsPage() {
+  const { user } = useAuth();
   const { settings, heroSlides, refreshData } = useStore();
-  const [form, setForm] = useState(settings);
+  const [form, setForm] = useState(() => ({
+    ...settings,
+    email: isPublicShopEmail(settings.email, user?.email) ? settings.email : '',
+  }));
   const [slides, setSlides] = useState<HeroSlide[]>(heroSlides);
   const [saving, setSaving] = useState(false);
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
@@ -30,8 +35,11 @@ export function AdminSettingsPage() {
   const [pwFeedback, setPwFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    setForm(settings);
-  }, [settings]);
+    setForm({
+      ...settings,
+      email: isPublicShopEmail(settings.email, user?.email) ? settings.email : '',
+    });
+  }, [settings, user?.email]);
 
   useEffect(() => {
     setSlides(heroSlides);
@@ -416,12 +424,14 @@ export function AdminSettingsPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium mb-1">Email address *</label>
+              <label className="block text-xs font-medium mb-1">
+                Public shop email (optional — leave blank to hide on website)
+              </label>
               <input
                 type="email"
-                required
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                placeholder="Optional separate public business email"
                 className="w-full h-10 px-3 text-sm border border-[#CBD5E1] rounded-md"
               />
             </div>

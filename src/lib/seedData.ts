@@ -3,13 +3,13 @@ import type { Brand, Category, HeroSlide, Product, SiteSettings } from '../types
 export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   {
     id: 'truck-engine',
-    label: 'Truck Engine',
+    label: 'Engine',
     detail: 'Heavy-duty diesel engine assemblies, blocks, piston kits, and overhaul gasket sets.',
     image_url: '/src/assets/images/hero_truck_engine_1798221672351.jpg',
   },
   {
     id: 'inline-engine',
-    label: 'Inline Diesel Engine',
+    label: 'Inline 6',
     detail: 'Cylinder heads, turbo manifolds, timing internals, and commercial oil pumps.',
     image_url: '/src/assets/images/hero_diesel_engine_two_1798221671903.jpg',
   },
@@ -21,7 +21,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'clutch-plate',
-    label: 'Clutch Plate',
+    label: 'Clutch',
     detail: 'Heavy-duty clutch discs, diaphragm pressure plates, and release bearings.',
     image_url: '/src/assets/images/hero_clutch_plate_1798221673853.jpg',
   },
@@ -33,7 +33,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   owner_name: 'Mr. MD Anwar',
   phone: '9546044572',
   whatsapp: '9546044572',
-  email: 'revnheart@gmail.com',
+  email: '',
   address_line: 'Plot 14, Transport Nagar Main Road, Near Rawabhata Chowk',
   city: 'Raipur',
   state: 'Chhattisgarh',
@@ -42,7 +42,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   map_embed_url:
     'https://www.google.com/maps?q=Transport+Nagar+Raipur+Chhattisgarh+492003&output=embed',
   hero_intro:
-    'Bulk supplier of Tata and Mahindra OEM truck parts in Raipur, Chhattisgarh. Mechanical spare parts for commercial workshops, fleet owners, and retail counters across India.',
+    'OEM-grade Tata and Mahindra truck spares plus mechanical assemblies for every commercial vehicle brand in India — priced for workshops, fleets, and dealers.',
   about_heading: 'Bulk Truck Auto Parts Dealer in Raipur',
   about_body:
     'Indian Motors is a wholesale truck auto parts shop in Raipur, Chhattisgarh, led by Mr. MD Anwar. We focus on dependable bulk supply for commercial vehicle workshops, fleet operators, and spare parts dealers across the region.\n\nOur primary stock centres on Tata and Mahindra OEM mechanical parts, alongside replacement components for every major truck brand operating on Indian highways. Whether your workshop requires engine assemblies, gearbox shafts, clutch plates, suspension kits, or electrical spares, our counter handles bulk enquiries directly over phone and WhatsApp.\n\n[Placeholder note for owner: Update this text from the Admin Panel Settings page with your exact shop history, dispatch coverage, and preferred enquiry details.]',
@@ -52,38 +52,45 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 export const SEED_CATEGORIES: Category[] = [
   {
     id: 'cat-engine',
-    name: 'Engine Parts',
+    name: 'Truck Engine',
     slug: 'engine-parts',
-    description: 'Piston kits, gasket sets, oil pumps, cylinder liners, valves, and timing components.',
+    description: 'Piston kits, overhaul gaskets, liners, oil pumps, and cylinder heads.',
     sort_order: 1,
   },
   {
     id: 'cat-gearbox',
-    name: 'Gearbox Parts',
+    name: 'Transmission & Gearbox',
     slug: 'gearbox-parts',
-    description: 'Gearbox assemblies, synchro rings, counter shafts, bearings, and selector forks.',
+    description: 'Gearbox assemblies, synchro rings, counter shafts, and bearings.',
     sort_order: 2,
   },
   {
-    id: 'cat-clutch',
-    name: 'Clutch Parts',
-    slug: 'clutch-parts',
-    description: 'Heavy-duty clutch plates, pressure plates, release bearings, and master cylinders.',
+    id: 'cat-suspension-brakes',
+    name: 'Brakes & Suspension',
+    slug: 'suspension-brakes',
+    description: 'Leaf springs, kingpin kits, brake liners, and air brake chambers.',
     sort_order: 3,
   },
   {
-    id: 'cat-suspension-brakes',
-    name: 'Suspension & Brakes',
-    slug: 'suspension-brakes',
-    description: 'Leaf springs, kingpin kits, brake liners, air brake chambers, and slack adjusters.',
+    id: 'cat-filters',
+    name: 'Filters & Lubricants',
+    slug: 'filters-lubricants',
+    description: 'Oil, fuel, and air filtration kits plus heavy-duty diesel fluids.',
     sort_order: 4,
   },
   {
     id: 'cat-electrical',
-    name: 'Electrical',
+    name: 'Electricals',
     slug: 'electrical',
-    description: 'Starter motors, alternators, wiring harnesses, relays, sensors, and lighting units.',
+    description: 'Starter motors, 24V alternators, wiring harnesses, and sensors.',
     sort_order: 5,
+  },
+  {
+    id: 'cat-body-cabin',
+    name: 'Body & Cabin',
+    slug: 'body-cabin',
+    description: 'Mirrors, wiper motors, cabin mounts, latches, and heavy lighting.',
+    sort_order: 6,
   },
 ];
 
@@ -108,7 +115,7 @@ export const SEED_PRODUCTS: Product[] = [
     name: 'Heavy Duty Clutch Plate Assembly (380mm)',
     part_number: 'IM-TATA-2525-CP',
     brand_id: 'brand-tata',
-    category_id: 'cat-clutch',
+    category_id: 'cat-gearbox',
     description:
       'OEM-grade ceramic damped clutch plate suitable for Tata heavy commercial trucks and tippers. Supplied in bulk cartons for fleet workshops.',
     image_url: '',
@@ -220,7 +227,7 @@ export const SEED_PRODUCTS: Product[] = [
     name: 'Diaphragm Clutch Cover / Pressure Plate',
     part_number: 'IM-TATA-3518-PP',
     brand_id: 'brand-tata',
-    category_id: 'cat-clutch',
+    category_id: 'cat-gearbox',
     description:
       'Balanced cast-iron pressure plate assembly built to pair with 380mm and 395mm Tata truck clutch discs.',
     image_url: '',

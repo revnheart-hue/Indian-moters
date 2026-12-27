@@ -71,8 +71,9 @@ export interface SiteSettings {
 
 export interface UserRoleRow {
   user_id: string;
-  email: string;
+  email?: string;
   full_name: string;
+  username: string | null;
   role: UserRoleType;
   is_active: boolean;
   created_at?: string;

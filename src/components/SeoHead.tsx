@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
-import { sanitizePhoneDigits } from '../lib/validators';
+import { isPublicShopEmail, sanitizePhoneDigits } from '../lib/validators';
 
 interface SeoHeadProps {
   title: string;
@@ -57,7 +57,7 @@ export function SeoHead({ title, description, noIndex = false }: SeoHeadProps) {
         'Bulk truck auto parts dealer in Raipur, Chhattisgarh supplying Tata and Mahindra OEM parts and commercial vehicle mechanical components.',
       url: window.location.origin,
       telephone: formattedPhone,
-      email: settings.email,
+      ...(isPublicShopEmail(settings.email) ? { email: settings.email } : {}),
       founder: {
         '@type': 'Person',
         name: settings.owner_name,

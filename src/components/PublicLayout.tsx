@@ -1,8 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildTelHref, buildWhatsAppHref, formatDisplayPhone } from '../lib/validators';
+import {
+  buildTelHref,
+  buildWhatsAppHref,
+  formatDisplayPhone,
+  isPublicShopEmail,
+} from '../lib/validators';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
@@ -22,9 +27,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const telHref = buildTelHref(settings.phone);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B1F3A]">
-      {/* Strictly 3-zone top bar: Wordmark — 4 nav links — 1 primary action */}
-      <header className="sticky top-0 z-40 bg-[#0B1F3A] border-b border-[#1A355C] text-white">
+    <div className="min-h-screen flex flex-col bg-[#081529] text-white">
+      {/* Strictly 3-zone sticky top bar */}
+      <header className="sticky top-0 z-40 bg-[#071324]/95 backdrop-blur-md border-b border-[#1A3152]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
           <Link
             to="/"
@@ -46,8 +51,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 className={({ isActive }) =>
                   `py-1 whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 ${
                     isActive
-                      ? 'text-white border-[#FACC15]'
-                      : 'border-transparent hover:text-white hover:border-[#EA580C]'
+                      ? 'text-white border-[#FF6B00]'
+                      : 'border-transparent hover:text-white hover:border-[#FF6B00]/60'
                   }`
                 }
               >
@@ -61,7 +66,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               href={generalWaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#EA580C] rounded-md hover:bg-[#C2410C] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#FF6B00] rounded-md hover:bg-[#E05E00] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               Get Bulk Quote
             </a>
@@ -70,7 +75,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-white hover:bg-[#163156] transition-colors"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-white hover:bg-[#132948] transition-colors"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
@@ -82,7 +87,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="md:hidden border-t border-[#1A355C] bg-[#0B1F3A] px-4 py-4 space-y-1"
+            className="md:hidden border-t border-[#1A3152] bg-[#071324] px-4 py-4 space-y-1"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -93,21 +98,21 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 className={({ isActive }) =>
                   `block px-3 py-3 text-base font-medium rounded-md transition-colors ${
                     isActive
-                      ? 'bg-[#17355E] text-[#FACC15]'
-                      : 'text-[#DCE5F0] hover:bg-[#142D50] hover:text-white'
+                      ? 'bg-[#132B4C] text-[#FF6B00]'
+                      : 'text-[#DCE5F0] hover:bg-[#0F2442] hover:text-white'
                   }`
                 }
               >
                 {item.label}
               </NavLink>
             ))}
-            <div className="pt-3 mt-2 border-t border-[#1A355C]">
+            <div className="pt-3 mt-2 border-t border-[#1A3152]">
               <a
                 href={generalWaHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center w-full py-3 px-4 text-sm font-semibold text-white bg-[#EA580C] rounded-md hover:bg-[#C2410C] transition-colors"
+                className="flex items-center justify-center w-full py-3 px-4 text-sm font-semibold text-white bg-[#FF6B00] rounded-md hover:bg-[#E05E00] transition-colors"
               >
                 Get Bulk Quote on WhatsApp
               </a>
@@ -118,8 +123,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-[#071527] text-[#E2E8F0] mt-auto border-t-4 border-[#EA580C]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <footer className="bg-[#050E1C] text-[#E2E8F0] mt-auto border-t border-[#1A3152]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-24 md:pb-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             <div>
               <p
@@ -128,7 +133,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               >
                 {settings.shop_name}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-[#B6C4D4] max-w-sm">
+              <p className="mt-3 text-sm leading-relaxed text-[#94A3B8] max-w-sm">
                 Bulk truck auto parts dealer in {settings.city}, {settings.state}. Supplying Tata
                 and Mahindra OEM parts and commercial mechanical spares to workshops, fleet owners,
                 and retail shops.
@@ -136,8 +141,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-[#FACC15]">Pages</p>
-              <ul className="mt-3 space-y-2 text-sm text-[#B6C4D4]">
+              <p className="text-sm font-semibold text-[#FF6B00]">Pages</p>
+              <ul className="mt-3 space-y-2 text-sm text-[#94A3B8]">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.to}>
                     <Link to={item.to} className="hover:text-white transition-colors">
@@ -154,32 +159,34 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-[#FACC15]">Direct Contact</p>
-              <address className="mt-3 not-italic space-y-2 text-sm text-[#B6C4D4]">
+              <p className="text-sm font-semibold text-[#FF6B00]">Direct Contact</p>
+              <address className="mt-3 not-italic space-y-2 text-sm text-[#94A3B8]">
                 <p>
                   {settings.address_line}, {settings.city}, {settings.state} {settings.postal_code}
                 </p>
                 <p className="num-tabular">
                   Phone:{' '}
-                  <a href={telHref} className="text-white hover:text-[#FACC15] transition-colors">
+                  <a href={telHref} className="text-white hover:text-[#FF6B00] transition-colors">
                     {formatDisplayPhone(settings.phone)}
                   </a>
                 </p>
-                <p>
-                  Email:{' '}
-                  <a
-                    href={`mailto:${settings.email}`}
-                    className="text-white hover:text-[#FACC15] transition-colors"
-                  >
-                    {settings.email}
-                  </a>
-                </p>
+                {isPublicShopEmail(settings.email) && (
+                  <p>
+                    Email:{' '}
+                    <a
+                      href={`mailto:${settings.email}`}
+                      className="text-white hover:text-[#FF6B00] transition-colors"
+                    >
+                      {settings.email}
+                    </a>
+                  </p>
+                )}
                 <p>{settings.opening_hours}</p>
               </address>
             </div>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-[#183050] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#94A3B8]">
+          <div className="mt-10 pt-6 border-t border-[#152844] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#64748B]">
             <p>
               © {new Date().getFullYear()} {settings.shop_name}, {settings.city}. All rights
               reserved.
@@ -188,6 +195,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {/* Sticky floating WhatsApp button on mobile only */}
+      <a
+        href={generalWaHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp for a bulk quote"
+        className="md:hidden fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#FF6B00] text-white shadow-lg shadow-black/40 border border-[#FFA94D]/40 hover:bg-[#E05E00] active:scale-95 transition-transform"
+      >
+        <MessageCircle className="w-6 h-6" aria-hidden="true" />
+      </a>
     </div>
   );
 }

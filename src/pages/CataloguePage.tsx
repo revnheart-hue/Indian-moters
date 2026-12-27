@@ -169,28 +169,28 @@ export function CataloguePage() {
         </div>
       </section>
 
-      <section className="bg-[#EAF0F7] min-h-[50vh]">
+      <section className="industrial-grain bg-[#09182D] min-h-[55vh]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-[420px] rounded-lg border border-[#D2DCE8] bg-white/60 animate-pulse"
+                  className="h-[420px] rounded-xl border border-[#1E3659] bg-[#0E223D] animate-pulse"
                 />
               ))}
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="py-16 text-center border border-[#D2DCE8] rounded-xl bg-white px-6">
-              <p className="text-lg font-bold text-[#0B1F3A]">No matching parts found</p>
-              <p className="mt-2 text-sm text-[#475569]">
+            <div className="py-16 text-center border border-[#1E3659] rounded-xl bg-[#0E223D] px-6">
+              <p className="text-lg font-bold text-white">No matching parts found</p>
+              <p className="mt-2 text-sm text-[#94A3B8]">
                 Try clearing your search or selecting another brand or category.
               </p>
               {hasFilters && (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 px-4 py-2 text-sm font-semibold text-white bg-[#EA580C] rounded-md hover:bg-[#C2410C]"
+                  className="mt-5 px-4 py-2 text-sm font-semibold text-white bg-[#FF6B00] rounded-md hover:bg-[#E05E00]"
                 >
                   Show all parts
                 </button>

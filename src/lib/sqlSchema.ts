@@ -15,10 +15,24 @@ CREATE TABLE IF NOT EXISTS public.user_roles (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email text NOT NULL,
   full_name text NOT NULL DEFAULT '',
+  username text,
   role text NOT NULL CHECK (role IN ('owner', 'staff')),
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.user_roles ADD COLUMN IF NOT EXISTS username text;
+
+ALTER TABLE public.user_roles DROP CONSTRAINT IF EXISTS user_roles_username_format;
+ALTER TABLE public.user_roles ADD CONSTRAINT user_roles_username_format
+  CHECK (
+    username IS NULL
+    OR (username = lower(username) AND username ~ '^[a-z0-9][a-z0-9._-]{2,31}$')
+  );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_roles_username_unique
+  ON public.user_roles (lower(username))
+  WHERE username IS NOT NULL;
 
 -- 2. CATEGORIES TABLE
 CREATE TABLE IF NOT EXISTS public.categories (
@@ -88,7 +102,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   owner_name text NOT NULL DEFAULT 'Mr. MD Anwar',
   phone text NOT NULL DEFAULT '9546044572',
   whatsapp text NOT NULL DEFAULT '9546044572',
-  email text NOT NULL DEFAULT 'revnheart@gmail.com',
+  email text NOT NULL DEFAULT '',
   address_line text NOT NULL DEFAULT 'Plot 14, Transport Nagar Main Road, Near Rawabhata Chowk',
   city text NOT NULL DEFAULT 'Raipur',
   state text NOT NULL DEFAULT 'Chhattisgarh',
@@ -147,43 +161,8 @@ AS $$
   );
 $$;
 
--- Owner-only function to reset a staff member's password safely (no service key in frontend)
-CREATE OR REPLACE FUNCTION public.owner_reset_staff_password(
-  target_user_id uuid,
-  new_password text
-)
-RETURNS boolean
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public, auth, extensions
-AS $$
-BEGIN
-  IF NOT public.is_owner() THEN
-    RAISE EXCEPTION 'Only the owner can reset staff passwords.';
-  END IF;
-
-  IF length(coalesce(new_password, '')) < 8 THEN
-    RAISE EXCEPTION 'Password must be at least 8 characters long.';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1 FROM public.user_roles
-    WHERE user_id = target_user_id AND role = 'staff'
-  ) THEN
-    RAISE EXCEPTION 'Target account is not a staff user.';
-  END IF;
-
-  UPDATE auth.users
-  SET encrypted_password = crypt(new_password, gen_salt('bf')),
-      updated_at = now()
-  WHERE id = target_user_id;
-
-  RETURN true;
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.owner_reset_staff_password(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.owner_reset_staff_password(uuid, text) TO authenticated;
+-- Note: Staff creation, password resets, activation toggles, and removal are handled
+-- exclusively by the owner-verified Supabase Edge Function: manage-staff.
 
 -- Auto-assign first owner when revnheart@gmail.com registers (if no owner exists yet)
 CREATE OR REPLACE FUNCTION public.handle_initial_owner()
@@ -464,3 +443,75 @@ FROM auth.users
 WHERE lower(email) = 'revnheart@gmail.com'
 ON CONFLICT (user_id) DO UPDATE SET role = 'owner', is_active = true;
 `;
+
+/**
+ * Migration SQL for existing Indian Motors Supabase databases to support
+ * username-based staff accounts and remove the owner's email from public shop settings.
+ */
+export const STAFF_USERNAME_MIGRATION_SQL = `-- ============================================================================
+-- INDIAN MOTORS - STAFF USERNAME MIGRATION SQL
+-- Safe to run on your existing Supabase database (keeps all existing data & roles).
+-- Paste into Supabase -> SQL Editor -> New Query -> Run.
+-- ============================================================================
+
+-- 1. Add nullable username column (Owner stays NULL, Staff gets unique lowercase username)
+ALTER TABLE public.user_roles ADD COLUMN IF NOT EXISTS username text;
+
+-- 2. Backfill any existing staff accounts that do not have a username yet
+UPDATE public.user_roles ur
+SET username = sub.clean_username
+FROM (
+  SELECT
+    user_id,
+    CASE
+      WHEN row_number() OVER (PARTITION BY candidate ORDER BY created_at, user_id) = 1
+        THEN candidate
+      ELSE left(candidate, 25) || '-' || substr(user_id::text, 1, 6)
+    END AS clean_username
+  FROM (
+    SELECT
+      user_id,
+      created_at,
+      CASE
+        WHEN length(cleaned) >= 3 THEN cleaned
+        ELSE 'staff-' || substr(user_id::text, 1, 6)
+      END AS candidate
+    FROM (
+      SELECT
+        user_id,
+        created_at,
+        left(
+          regexp_replace(
+            regexp_replace(lower(split_part(email, '@', 1)), '[^a-z0-9._-]+', '-', 'g'),
+            '^[^a-z0-9]+',
+            ''
+          ),
+          32
+        ) AS cleaned
+      FROM public.user_roles
+      WHERE role = 'staff' AND username IS NULL
+    ) raw
+  ) normalized
+) sub
+WHERE ur.user_id = sub.user_id;
+
+-- 3. Enforce lowercase format with no spaces (3-32 chars: a-z, 0-9, ., _, -)
+ALTER TABLE public.user_roles DROP CONSTRAINT IF EXISTS user_roles_username_format;
+ALTER TABLE public.user_roles ADD CONSTRAINT user_roles_username_format
+  CHECK (
+    username IS NULL
+    OR (username = lower(username) AND username ~ '^[a-z0-9][a-z0-9._-]{2,31}$')
+  );
+
+-- 4. Reject duplicate usernames (case-insensitive)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_roles_username_unique
+  ON public.user_roles (lower(username))
+  WHERE username IS NOT NULL;
+
+-- 5. Keep existing Owner role intact and clear owner login email from public site_settings
+UPDATE public.site_settings
+SET email = ''
+WHERE lower(email) = 'revnheart@gmail.com';
+ALTER TABLE public.site_settings ALTER COLUMN email SET DEFAULT '';
+`;
+

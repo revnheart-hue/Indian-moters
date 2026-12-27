@@ -5,26 +5,25 @@
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #071527;
-  --color-navy-900: #0b1f3a;
-  --color-navy-800: #122d52;
-  --color-navy-700: #1b3f70;
-  --color-slate-ink: #475569;
-  --color-line-subtle: #d6e0ec;
-  --color-surface-mist: #eef3f9;
-  --color-surface-panel: #f6f9fc;
+  --color-navy-950: #06101f;
+  --color-navy-900: #081529;
+  --color-navy-850: #0b1c33;
+  --color-navy-800: #0f2442;
+  --color-navy-700: #183660;
+  --color-slate-ink: #94a3b8;
+  --color-line-subtle: #1c3558;
 
-  --color-brand-orange: #ea580c;
-  --color-brand-orange-dark: #c2410c;
+  --color-brand-orange: #ff6b00;
+  --color-brand-orange-dark: #e05e00;
+  --color-brand-amber: #ffa94d;
   --color-brand-yellow: #facc15;
-  --color-brand-amber: #f59e0b;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--color-navy-900);
-    background-color: #ffffff;
+    color: #0b1f3a;
+    background-color: #081529;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -42,50 +41,44 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-steel-600);
+    outline: 2px solid #ff6b00;
     outline-offset: 2px;
   }
 }
 
-/* Subtle mechanical animations (compositor-only: transform & opacity) */
-@keyframes gear-spin-cw {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Faint tactile grain texture over dark industrial surfaces */
+.industrial-grain {
+  position: relative;
 }
 
-@keyframes gear-spin-ccw {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
+.industrial-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  z-index: 1;
 }
 
-@keyframes piston-cycle {
-  0%,
-  100% {
-    transform: translateY(-7px);
-  }
-  50% {
-    transform: translateY(7px);
-  }
+.industrial-grain > * {
+  position: relative;
+  z-index: 2;
 }
 
-@keyframes piston-cycle-offset {
-  0%,
-  100% {
-    transform: translateY(7px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
+/* Seamless dark radial vignette for hero part photography */
+.hero-photo-vignette {
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(6, 16, 31, 0) 38%,
+    rgba(6, 16, 31, 0.55) 72%,
+    rgba(6, 16, 31, 0.96) 100%
+  );
 }
 
+/* Animations (compositor-only: transform & opacity) */
 @keyframes marquee-rtl {
   from {
     transform: translate3d(0, 0, 0);
@@ -98,7 +91,7 @@
 @keyframes hero-fade-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -106,66 +99,79 @@
   }
 }
 
-.anim-gear-cw {
-  animation: gear-spin-cw 22s linear infinite;
-  transform-origin: center;
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
-.anim-gear-ccw {
-  animation: gear-spin-ccw 14s linear infinite;
-  transform-origin: center;
-}
-
-.anim-piston-a {
-  animation: piston-cycle 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-.anim-piston-b {
-  animation: piston-cycle-offset 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-/* Endless brands strip moving right to left - never pauses on hover or touch */
 .brand-marquee-track {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: marquee-rtl 40s linear infinite;
+  animation: marquee-rtl 36s linear infinite;
+}
+
+.brand-marquee-wrapper:hover .brand-marquee-track {
+  animation-play-state: paused;
 }
 
 .anim-hero-enter {
-  animation: hero-fade-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: hero-fade-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-hero-progress {
+  transform-origin: left center;
+  animation: hero-progress 4.2s linear forwards;
+}
+
+/* Scroll-reveal utility (compositor-only) */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-gear-cw,
-  .anim-gear-ccw,
-  .anim-piston-a,
-  .anim-piston-b,
-  .anim-hero-enter {
+  .anim-hero-enter,
+  .anim-hero-progress {
     animation: none;
   }
-  /* Respect reduced motion gently for marquee */
   .brand-marquee-track {
-    animation-duration: 90s;
+    animation-duration: 95s;
+  }
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
-/* Utility for tabular numerals across prices, part numbers, and stock counts */
+/* Tabular numerals for part numbers, prices, and stats */
 .num-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean custom scrollbar for admin tables */
+/* Clean custom scrollbar */
 .clean-scroll::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
+  height: 5px;
+  width: 5px;
 }
 
 .clean-scroll::-webkit-scrollbar-track {
-  background: var(--color-surface-mist);
+  background: transparent;
 }
 
 .clean-scroll::-webkit-scrollbar-thumb {
-  background: #c5cfd9;
+  background: #27446b;
   border-radius: 3px;
 }

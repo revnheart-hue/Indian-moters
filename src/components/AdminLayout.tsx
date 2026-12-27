@@ -52,6 +52,10 @@ export function AdminLayout({ children, title, ownerOnly = false }: AdminLayoutP
     { to: '/admin/database', label: 'Database Connection', icon: Database, end: false, show: isOwner },
   ].filter((item) => item.show);
 
+  const displayIdentity = isOwner
+    ? 'Owner'
+    : roleRecord?.full_name?.trim() || roleRecord?.username || 'Staff';
+
   const handleSignOut = async () => {
     await signOut();
     navigate('/admin/login');
@@ -79,8 +83,8 @@ export function AdminLayout({ children, title, ownerOnly = false }: AdminLayoutP
             </button>
             <span className="text-sm font-semibold truncate">{settings.shop_name} Admin</span>
           </div>
-          <span className="text-xs text-[#FACC15] capitalize whitespace-nowrap shrink-0">
-            {roleRecord?.role}
+          <span className="text-xs text-[#FACC15] whitespace-nowrap shrink-0 truncate max-w-[140px]">
+            {displayIdentity}
           </span>
         </header>
 
@@ -97,8 +101,8 @@ export function AdminLayout({ children, title, ownerOnly = false }: AdminLayoutP
             >
               {settings.shop_name}
             </p>
-            <p className="mt-1 text-xs text-[#FACC15]">
-              Signed in as {isOwner ? 'Owner' : 'Staff'}
+            <p className="mt-1 text-xs text-[#FACC15] truncate">
+              {displayIdentity}
             </p>
           </div>
 
@@ -127,8 +131,8 @@ export function AdminLayout({ children, title, ownerOnly = false }: AdminLayoutP
           </nav>
 
           <div className="p-4 border-t border-[#26323E] space-y-2">
-            <p className="px-2 text-xs text-[#9AA8B6] truncate" title={user.email || ''}>
-              {user.email}
+            <p className="px-2 text-xs text-[#9AA8B6] truncate" title={displayIdentity}>
+              {displayIdentity}
             </p>
             <Link
               to="/"

@@ -5,6 +5,7 @@ import {
   buildTelHref,
   buildWhatsAppHref,
   formatDisplayPhone,
+  isPublicShopEmail,
   isValidGoogleMapsEmbedUrl,
 } from '../lib/validators';
 
@@ -74,22 +75,24 @@ export function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-[#173A63] text-[#FACC15] flex items-center justify-center shrink-0">
-                    <Mail className="w-5 h-5" aria-hidden="true" />
+                {isPublicShopEmail(settings.email) && (
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-[#173A63] text-[#FACC15] flex items-center justify-center shrink-0">
+                      <Mail className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-bold text-[#0B1F3A]">Email</h2>
+                      <p className="mt-1 text-sm text-[#475569]">
+                        <a
+                          href={`mailto:${settings.email}`}
+                          className="font-semibold text-[#0B1F3A] hover:underline"
+                        >
+                          {settings.email}
+                        </a>
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-sm font-bold text-[#0B1F3A]">Email</h2>
-                    <p className="mt-1 text-sm text-[#475569]">
-                      <a
-                        href={`mailto:${settings.email}`}
-                        className="font-semibold text-[#0B1F3A] hover:underline"
-                      >
-                        {settings.email}
-                      </a>
-                    </p>
-                  </div>
-                </div>
+                )}
 
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-[#FACC15] text-[#0B1F3A] flex items-center justify-center shrink-0">

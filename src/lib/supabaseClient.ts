@@ -65,22 +65,6 @@ export function getSupabaseClient(): SupabaseClient | null {
   return cachedClient;
 }
 
-/**
- * Creates a non-persisting client used when the Owner creates a new staff login
- * so that the Owner's own authenticated session stays untouched.
- */
-export function createEphemeralSupabaseClient(): SupabaseClient | null {
-  const config = getActiveSupabaseConfig();
-  if (!config.url || !config.anonKey) return null;
-  return createClient(config.url, config.anonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
-}
-
 export function saveCustomSupabaseConfig(url: string, anonKey: string): void {
   const cleanUrl = url.trim().replace(/\/+$/, '');
   const cleanKey = anonKey.trim();

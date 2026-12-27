@@ -125,3 +125,51 @@ export function slugify(input: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+export const STAFF_USERNAME_REGEX = /^[a-z0-9][a-z0-9._-]{2,31}$/;
+const STAFF_INTERNAL_DOMAIN = 'staff.invalid';
+
+export function normalizeUsername(input: string): string {
+  return input.trim().toLowerCase();
+}
+
+export function isValidUsername(username: string): boolean {
+  return STAFF_USERNAME_REGEX.test(normalizeUsername(username));
+}
+
+export function resolveLoginEmail(
+  identifier: string
+): { ok: true; email: string; isUsername: boolean } | { ok: false; error: string } {
+  const cleaned = identifier.trim().toLowerCase();
+  if (!cleaned) {
+    return { ok: false, error: 'Please enter your email or username.' };
+  }
+  if (/\s/.test(cleaned)) {
+    return { ok: false, error: 'Email or username cannot contain spaces.' };
+  }
+  if (cleaned.includes('@')) {
+    // Reject someone typing internal domain directly or malformed emails
+    if (cleaned.endsWith(`@${STAFF_INTERNAL_DOMAIN}`)) {
+      return { ok: false, error: 'Staff accounts should sign in with their username.' };
+    }
+    return { ok: true, email: cleaned, isUsername: false };
+  }
+  if (!STAFF_USERNAME_REGEX.test(cleaned)) {
+    return { ok: false, error: 'Invalid email or username.' };
+  }
+  return { ok: true, email: `${cleaned}@${STAFF_INTERNAL_DOMAIN}`, isUsername: true };
+}
+
+export function sanitizeStaffError(message: string): string {
+  return message.replace(/[a-z0-9._-]+@staff\.invalid/gi, 'that username');
+}
+
+export function isPublicShopEmail(email: string | null | undefined, ownerEmail?: string | null): boolean {
+  const cleaned = (email || '').trim().toLowerCase();
+  if (!cleaned) return false;
+  if (cleaned.endsWith('.invalid')) return false;
+  if (cleaned === 'revnheart@gmail.com') return false;
+  if (ownerEmail && cleaned === ownerEmail.trim().toLowerCase()) return false;
+  return true;
+}
+

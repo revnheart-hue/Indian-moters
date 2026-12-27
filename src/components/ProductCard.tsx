@@ -31,8 +31,8 @@ export function ProductCard({ product, brand, category }: ProductCardProps) {
   const minOrderText = product.min_bulk_order?.trim();
 
   return (
-    <article className="flex flex-col h-full bg-white border border-[#D6E0EC] rounded-lg overflow-hidden transition-all duration-150 hover:-translate-y-0.5 hover:border-[#EA580C]">
-      <div className="aspect-[4/3] w-full bg-[#EEF3F9] border-b border-[#E2E8F0] overflow-hidden">
+    <article className="flex flex-col h-full bg-[#0E223D] border border-[#1E3659] rounded-xl overflow-hidden transition-all duration-150 hover:-translate-y-0.5 hover:border-[#FF6B00]/80">
+      <div className="aspect-[4/3] w-full bg-[#071324] border-b border-[#1E3659] overflow-hidden">
         {hasPhoto ? (
           <img
             src={product.image_url}
@@ -48,35 +48,31 @@ export function ProductCard({ product, brand, category }: ProductCardProps) {
       </div>
 
       <div className="flex flex-col flex-1 p-5">
-        <p className="text-xs text-[#475569] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="font-semibold text-[#C2410C]">{brandName}</span>
+        <p className="text-xs text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="font-semibold text-[#FF6B00]">{brandName}</span>
           <span aria-hidden="true">·</span>
           <span>{categoryName}</span>
         </p>
 
-        <h3 className="mt-2 text-base font-semibold text-[#0B1F3A] leading-snug">
-          {product.name}
-        </h3>
+        <h3 className="mt-2 text-base font-bold text-white leading-snug">{product.name}</h3>
 
-        <p className="mt-1.5 text-xs font-mono text-[#475569] num-tabular">
+        <p className="mt-1.5 text-xs font-mono text-[#94A3B8] num-tabular">
           Part No. {product.part_number}
         </p>
 
-        <div className="mt-4 pt-3 border-t border-[#E6EDF5] space-y-1.5">
+        <div className="mt-4 pt-3 border-t border-[#1E3659] space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-sm">
             {product.price_mode === 'show_price' && product.price !== null ? (
-              <span className="font-bold text-[#0B1F3A] num-tabular">
-                {formatINR(product.price)}
-              </span>
+              <span className="font-bold text-white num-tabular">{formatINR(product.price)}</span>
             ) : product.price_mode === 'call_for_estimate' ? (
-              <span className="font-semibold text-[#122D52]">Call for estimate</span>
+              <span className="font-semibold text-[#E2E8F0]">Call for estimate</span>
             ) : (
-              <span className="text-xs text-[#475569]">Availability</span>
+              <span className="text-xs text-[#94A3B8]">Availability</span>
             )}
 
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${
-                product.in_stock ? 'text-[#166534]' : 'text-[#991B1B]'
+                product.in_stock ? 'text-[#4ADE80]' : 'text-[#F87171]'
               }`}
             >
               {product.in_stock ? (
@@ -94,8 +90,8 @@ export function ProductCard({ product, brand, category }: ProductCardProps) {
           </div>
 
           {minOrderText ? (
-            <p className="text-xs text-[#475569] num-tabular">
-              Minimum order: <span className="font-semibold text-[#0B1F3A]">{minOrderText}</span>
+            <p className="text-xs text-[#94A3B8] num-tabular">
+              Minimum order: <span className="font-semibold text-white">{minOrderText}</span>
             </p>
           ) : null}
         </div>
@@ -105,16 +101,16 @@ export function ProductCard({ product, brand, category }: ProductCardProps) {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 w-full min-h-[42px] px-4 py-2 text-sm font-semibold text-white bg-[#EA580C] rounded-md hover:bg-[#C2410C] transition-colors duration-150"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[42px] px-4 py-2 text-sm font-semibold text-white bg-[#FF6B00] rounded-md hover:bg-[#E05E00] transition-colors duration-150"
           >
             <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Get bulk quote on WhatsApp</span>
           </a>
           <a
             href={telHref}
-            className="inline-flex items-center justify-center gap-2 w-full min-h-[42px] px-4 py-2 text-sm font-semibold text-[#0B1F3A] bg-[#EEF3F9] border border-[#CBD5E1] rounded-md hover:bg-[#E2EBF5] transition-colors duration-150"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[42px] px-4 py-2 text-sm font-semibold text-white bg-[#081529] border border-[#24446E] rounded-md hover:bg-[#12294A] transition-colors duration-150"
           >
-            <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Phone className="w-4 h-4 shrink-0 text-[#FF6B00]" aria-hidden="true" />
             <span>Call now</span>
           </a>
         </div>

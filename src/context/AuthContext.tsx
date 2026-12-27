@@ -4,6 +4,8 @@ import type { UserRoleRow } from '../types';
 import { getSupabaseClient } from '../lib/supabaseClient';
 import { useStore } from './StoreContext';
 
+import { resolveLoginEmail, sanitizeStaffError } from '../lib/validators';
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
@@ -13,7 +15,7 @@ interface AuthContextValue {
   isStaff: boolean;
   isAuthorized: boolean;
   authError: string | null;
-  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signIn: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => Promise<void>;
   refreshRole: () => Promise<boolean>;
 }
@@ -38,11 +40,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setRoleLoading(true);
       try {
-        const { data, error } = await client
+        let { data, error } = await client
           .from('user_roles')
-          .select('user_id, email, full_name, role, is_active, created_at')
+          .select('user_id, full_name, username, role, is_active, created_at')
           .eq('user_id', userId)
           .maybeSingle();
+
+        // Backwards compatibility if the username column migration has not been run yet
+        if (error && (error.code === '42703' || (error.message || '').toLowerCase().includes('username'))) {
+          const fallback = await client
+            .from('user_roles')
+            .select('user_id, full_name, role, is_active, created_at')
+            .eq('user_id', userId)
+            .maybeSingle();
+          if (fallback.error) {
+            error = fallback.error;
+            data = null;
+          } else {
+            error = null;
+            data = fallback.data
+              ? ({ ...fallback.data, username: null } as unknown as typeof data)
+              : null;
+          }
+        }
 
         if (error) {
           setRoleRecord(null);
@@ -53,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             msg.toLowerCase().includes('could not find the table') ||
             msg.toLowerCase().includes('does not exist')
               ? 'Database table "user_roles" is missing. Run the setup SQL script in your Supabase SQL Editor first.'
-              : `Role check failed: ${msg}`;
+              : `Role check failed: ${sanitizeStaffError(msg)}`;
           setAuthError(friendly);
           return { ok: false, error: friendly };
         }
@@ -61,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!data) {
           setRoleRecord(null);
           const friendly =
-            'Login worked, but this email has no row in the user_roles table yet. Run the Owner promotion SQL snippet in Supabase SQL Editor.';
+            'Login worked, but this account has no assigned role yet. Ask the owner to check your access.';
           setAuthError(friendly);
           return { ok: false, error: friendly };
         }
@@ -83,7 +103,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         setRoleRecord(null);
         const friendly =
-          err instanceof Error ? err.message : 'Could not verify account role.';
+          err instanceof Error
+            ? sanitizeStaffError(err.message)
+            : 'Could not verify account role.';
         setAuthError(friendly);
         return { ok: false, error: friendly };
       } finally {
@@ -130,19 +152,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [dbConfig.url, dbConfig.anonKey, loadRoleForUser]);
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+    async (identifier: string, password: string): Promise<{ ok: boolean; error?: string }> => {
       const client = getSupabaseClient();
       if (!client) {
         return { ok: false, error: 'Connect a Supabase database first before signing in.' };
       }
+
+      const resolved = resolveLoginEmail(identifier);
+      if (!resolved.ok) {
+        setAuthError(resolved.error);
+        return { ok: false, error: resolved.error };
+      }
+
       setAuthError(null);
       const { data, error } = await client.auth.signInWithPassword({
-        email: email.trim(),
+        email: resolved.email,
         password,
       });
       if (error) {
-        setAuthError(error.message);
-        return { ok: false, error: error.message };
+        const lower = (error.message || '').toLowerCase();
+        const friendly = lower.includes('invalid login credentials')
+          ? 'Invalid email/username or password.'
+          : sanitizeStaffError(error.message);
+        setAuthError(friendly);
+        return { ok: false, error: friendly };
       }
       const roleCheck = await loadRoleForUser(data.user?.id);
       if (!roleCheck.ok) {
@@ -150,7 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ok: false,
           error:
             roleCheck.error ||
-            'Account access is disabled or no Owner/Staff role is assigned to this email.',
+            'Account access is disabled or no Owner/Staff role is assigned to this account.',
         };
       }
       return { ok: true };
